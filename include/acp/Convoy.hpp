@@ -18,6 +18,8 @@ namespace acp{
 
 template<class T>
 class acp::Convoy{
+private:
+	static_assert(std::is_object_v<T>);
 	static_assert(std::is_move_constructible_v<T> && std::is_move_assignable_v<T>);
 
 public:
@@ -28,13 +30,21 @@ public:
 
 	Convoy(Convoy const &) = delete;
 
-	Convoy(Convoy const &&cvy) noexcept(std::is_nothrow_move_constructible_v<T>)
-	: _value( std::move(cvy._value) ), _has_value( std::exchange(cvy._has_value, false) ){}
+	Convoy(Convoy &&cvy) noexcept(std::is_nothrow_move_constructible_v<T>)
+	:
+		_value(  ( assert(cvy._has_value), std::move(cvy._value) )  ),
+		_has_value( std::exchange(cvy._has_value, false) )
+	{}
 
 	auto operator=(T const &)->Convoy & = delete;
 
 	auto operator=(T &&t) noexcept(std::is_nothrow_move_assignable_v<T>)->Convoy &{
-		_value = std::move(t);
+		assert(!_has_value);
+
+		if( std::addressof(t) != std::addressof(_value) ){
+			_value = std::move(t);
+		}
+
 		_has_value = true;
 
 		return *this;
@@ -42,14 +52,23 @@ public:
 
 	auto operator=(Convoy const &)->Convoy & = delete;
 
-	auto operator=(Convoy const &&cvy) noexcept(std::is_nothrow_move_assignable_v<T>)->Convoy &{
+	auto operator=(Convoy &&cvy) noexcept(std::is_nothrow_move_assignable_v<T>)->Convoy &{
+		assert(!_has_value);
+		assert(cvy._has_value);
+
 		_value = std::move(cvy._value);
 		_has_value = std::exchange(cvy._has_value, false);
 
 		return *this;
 	}
 
-	auto get() const noexcept->T const *{ return _has_value ? std::addressof(_value) : nullptr; }
+	[[nodiscard]] auto move() const noexcept->T &&{
+		assert(_has_value);
+
+		_has_value = false;
+
+		return std::move(_value);
+	}
 
 	auto operator->() const noexcept->T const *{ return std::addressof(**this); }
 
@@ -60,8 +79,6 @@ public:
 	}
 
 	auto has_value() const noexcept->bool{ return _has_value; }
-
-	explicit operator bool() const noexcept{ return has_value(); }
 
 private:
 	mutable T _value;
