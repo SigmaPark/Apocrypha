@@ -1,0 +1,51 @@
+{
+	"version": 3,
+	"cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+	"configurePresets": [
+		{
+			"name": "default",
+			"displayName": "Ninja (default)",
+			"generator": "Ninja",
+			"binaryDir": "${sourceDir}/build/${hostSystemName}/ninja",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "RelWithDebInfo",
+				"CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+			}
+		},
+		{
+			"name": "debug",
+			"displayName": "Ninja (debug)",
+			"inherits": "default",
+			"binaryDir": "${sourceDir}/build/${hostSystemName}/debug",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Debug"
+			}
+		},
+		{
+			"name": "clang",
+			"displayName": "Ninja + Clang 22",
+			"inherits": "default",
+			"binaryDir": "${sourceDir}/build/${hostSystemName}/clang",
+			"condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+			"cacheVariables": {
+				"CMAKE_CXX_COMPILER": "clang++-22"
+			}
+		},
+		{
+			"name": "clang-debug",
+			"displayName": "Ninja + Clang 22 (debug)",
+			"inherits": "clang",
+			"binaryDir": "${sourceDir}/build/${hostSystemName}/clang-debug",
+			"condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Debug"
+			}
+		}
+	],
+	"buildPresets": [
+		{ "name": "default", "configurePreset": "default" },
+		{ "name": "debug", "configurePreset": "debug" },
+		{ "name": "clang", "configurePreset": "clang" },
+		{ "name": "clang-debug", "configurePreset": "clang-debug" }
+	]
+}
