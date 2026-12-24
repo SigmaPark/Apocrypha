@@ -1,10 +1,11 @@
 #include "acp/Test_Convoy.hpp"
+#include "acp/Test_Finally.hpp"
 #include <algorithm>
 #include <cstdlib>
 #include <iterator>
 
 auto main([[maybe_unused]] int const argc, [[maybe_unused]] char const *argv[])->int{
-	bool const results[] = { acp::test::Test_Convoy::test() };
+	bool const results[] = { acp::test::Test_Convoy::test(), acp::test::Test_Finally::test() };
 
 	bool const  
 		all_passed
